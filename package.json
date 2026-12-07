@@ -10,9 +10,9 @@
     "test": "node --test"
   },
   "exports": {
-    "./react/oxlint": "./react/oxlintrc.json",
+    "./react/oxlint": "./react/oxlint.config.mjs",
     "./react/oxfmt": "./react/oxfmt.config.mjs",
-    "./angular/oxlint": "./angular/oxlintrc.json",
+    "./angular/oxlint": "./angular/oxlint.config.mjs",
     "./angular/oxfmt": "./angular/oxfmt.config.mjs",
     "./angular/eslint-templates": "./angular/eslint-templates.mjs",
     "./typescript": "./typescript.json"
@@ -25,12 +25,13 @@
   ],
   "dependencies": {
     "@angular-eslint/eslint-plugin": "22.1.0",
+    "@nkzw/oxlint-config": "4.1.1",
     "@tanstack/eslint-plugin-query": "5.104.4",
     "@typescript-eslint/eslint-plugin": "8.62.1",
     "angular-eslint": "22.1.0",
     "eslint": "10.15.0",
     "eslint-plugin-oxfmt": "0.33.0",
-    "eslint-plugin-perfectionist": "5.9.1",
+    "eslint-plugin-perfectionist": "5.14.0",
     "eslint-plugin-react-you-might-not-need-an-effect": "1.0.2",
     "eslint-plugin-regexp": "3.1.1",
     "eslint-plugin-testing-library": "7.16.2",

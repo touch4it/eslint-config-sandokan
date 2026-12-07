@@ -6,10 +6,10 @@ This guide tells an AI agent how to move a project from `@touch4it/eslint-config
 
 | | 0.25.x | 0.26.0 |
 |---|---|---|
-| Linter | ESLint 9, `eslint.config.mjs` | oxlint, `.oxlintrc.json` |
-| Formatter | Prettier, `.prettierrc.yaml` | oxfmt, `oxfmt.config.ts` |
-| React config | `@touch4it/eslint-config-sandokan/react` | `react/oxlintrc.json` + `@touch4it/eslint-config-sandokan/react/oxfmt` |
-| Angular config | `@touch4it/eslint-config-sandokan/angular` | `angular/oxlintrc.json` + `@touch4it/eslint-config-sandokan/angular/oxfmt` + `@touch4it/eslint-config-sandokan/angular/eslint-templates` for `.html` |
+| Linter | ESLint 9, `eslint.config.mjs` | oxlint, `oxlint.config.mts` |
+| Formatter | Prettier, `.prettierrc.yaml` | oxfmt, `oxfmt.config.mts` |
+| React config | `@touch4it/eslint-config-sandokan/react` | `@touch4it/eslint-config-sandokan/react/oxlint` + `@touch4it/eslint-config-sandokan/react/oxfmt` |
+| Angular config | `@touch4it/eslint-config-sandokan/angular` | `@touch4it/eslint-config-sandokan/angular/oxlint` + `@touch4it/eslint-config-sandokan/angular/oxfmt` + `@touch4it/eslint-config-sandokan/angular/eslint-templates` for `.html` |
 | Prettier config | `@touch4it/eslint-config-sandokan/prettier` | removed, use the oxfmt config |
 | TypeScript config | `@touch4it/eslint-config-sandokan/typescript` | same, plus `allowUnusedLabels: false` |
 | Type-aware rules | typescript-eslint | `tsrs`, React only |
@@ -58,18 +58,20 @@ npm uninstall prettier prettier-plugin-curly prettier-plugin-packagejson
 
 ### React
 
-Create `.oxlintrc.json`:
+Create `oxlint.config.mts`:
 
-```json
-{
-  "extends": ["./node_modules/@touch4it/eslint-config-sandokan/react/oxlintrc.json"],
-  "options": {
-    "reportUnusedDisableDirectives": "error"
-  }
-}
+```ts
+import sandokan from '@touch4it/eslint-config-sandokan/react/oxlint';
+import { defineConfig } from 'oxlint';
+
+export default defineConfig({
+  extends: [sandokan],
+  env: sandokan.env,
+  settings: sandokan.settings,
+});
 ```
 
-Create `oxfmt.config.ts`:
+Create `oxfmt.config.mts`:
 
 ```ts
 export { default } from '@touch4it/eslint-config-sandokan/react/oxfmt';
@@ -79,15 +81,20 @@ Delete `eslint.config.*` and `.prettierrc*`.
 
 ### Angular
 
-Create `.oxlintrc.json`:
+Create `oxlint.config.mts`:
 
-```json
-{
-  "extends": ["./node_modules/@touch4it/eslint-config-sandokan/angular/oxlintrc.json"]
-}
+```ts
+import sandokan from '@touch4it/eslint-config-sandokan/angular/oxlint';
+import { defineConfig } from 'oxlint';
+
+export default defineConfig({
+  extends: [sandokan],
+  env: sandokan.env,
+  ignorePatterns: sandokan.ignorePatterns,
+});
 ```
 
-Create `oxfmt.config.ts`:
+Create `oxfmt.config.mts`:
 
 ```ts
 export { default } from '@touch4it/eslint-config-sandokan/angular/oxfmt';
@@ -106,10 +113,10 @@ Delete `.prettierrc*`.
 
 ### Both
 
-- Move `ignores` from the old `eslint.config.*` to `ignorePatterns` in `.oxlintrc.json`. oxlint already skips files from `.gitignore`.
+- Move `ignores` from the old `eslint.config.*` to `ignorePatterns` in the oxlint config. oxlint already skips files from `.gitignore`.
 - Keep `.prettierignore`. oxfmt reads `.gitignore` and `.prettierignore` by default.
-- Move simple rule overrides to `rules` in `.oxlintrc.json`. Rename the plugin prefix with the table below. Check that the rule exists in the [oxlint rule list](https://oxc.rs/docs/guide/usage/linter/rules.html). If it does not exist, ask the user.
-- Move `files` overrides to `overrides` in `.oxlintrc.json`. oxlint overrides have no `ignores`. Narrow the `files` globs instead, or ask the user.
+- Move simple rule overrides to `rules` in the oxlint config. Rename the plugin prefix with the table below. Check that the rule exists in the [oxlint rule list](https://oxc.rs/docs/guide/usage/linter/rules.html). If it does not exist, ask the user.
+- Move `files` overrides to `overrides` in the oxlint config. oxlint overrides have no `ignores`. Narrow the `files` globs instead, or ask the user.
 - oxlint has no `no-restricted-syntax`. Check the rule list for a native rule that covers each selector the project used. Show the user the rest and ask what to do.
 - Keep the `"extends": "@touch4it/eslint-config-sandokan/typescript"` line in `tsconfig.json`.
 
@@ -127,7 +134,7 @@ Delete `.prettierrc*`.
 
 ### Monorepos
 
-- Create `.oxlintrc.json` and `oxfmt.config.ts` in every package that had `eslint.config.*`. The `extends` path is relative to the `.oxlintrc.json` file. Point it to the `node_modules` folder where the package manager installs sandokan for that package.
+- Create `oxlint.config.mts` and `oxfmt.config.mts` in every package that had `eslint.config.*`.
 - With pnpm, check `pnpm-workspace.yaml`. If it uses `catalog:`, change the versions there, not in each `package.json`.
 - Run the scripts from step 4 in every package, or from the root with the workspace command (`pnpm -r`, `npm --workspaces`).
 
